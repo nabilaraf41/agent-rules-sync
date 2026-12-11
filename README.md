@@ -5,7 +5,7 @@
 Write your AI coding rules once. Copy them to every agent's rules file.
 
 Claude Code reads `CLAUDE.md`, Codex reads `AGENTS.md`, Gemini CLI reads `GEMINI.md`, Cursor reads `.cursor/rules/*.mdc`
-and Copilot reads `.github/copilot-instructions.md`. Keep five copies in step by hand and they drift.
+Copilot reads `.github/copilot-instructions.md` and Windsurf reads `.windsurf/rules/*.md`. Keep six copies in step by hand and they drift.
 Keep one `RULES.md` and run one command instead.
 
 ![demo](docs/demo.png)
@@ -13,13 +13,27 @@ Keep one `RULES.md` and run one command instead.
 ## Install
 
 ```
+pip install git+https://github.com/nabilaraf41/agent-rules-sync
+agent-rules-sync --version
+```
+
+Or just grab the one file:
+
+```
 curl -O https://raw.githubusercontent.com/nabilaraf41/agent-rules-sync/main/agent_rules_sync.py
+```
+
+As a Claude Code plugin (adds a `/sync-rules` command):
+
+```
+/plugin marketplace add nabilaraf41/agent-rules-sync
+/plugin install agent-rules-sync@agent-rules-sync
 ```
 
 ## Use
 
 ```
-python agent_rules_sync.py            # write all five files from RULES.md
+python agent_rules_sync.py            # write all six files from RULES.md
 python agent_rules_sync.py --check    # change nothing, exit 1 if any file is out of date (for CI)
 python agent_rules_sync.py --only claude codex
 ```

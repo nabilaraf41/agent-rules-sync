@@ -1,0 +1,7 @@
+{
+  "name": "agent-rules-sync",
+  "owner": {"name": "MD Anwar Nabil Araf"},
+  "plugins": [
+    {"name": "agent-rules-sync", "source": "./", "description": "Sync one RULES.md to every AI coding agent's rules file"}
+  ]
+}

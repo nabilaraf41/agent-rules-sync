@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-rules-sync"
+version = "0.2.0"
+description = "One RULES.md, synced to CLAUDE.md, AGENTS.md, GEMINI.md, Cursor, Copilot and Windsurf rules"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.8"
+authors = [{name = "MD Anwar Nabil Araf"}]
+
+[project.scripts]
+agent-rules-sync = "agent_rules_sync:main"
+
+[project.urls]
+Homepage = "https://github.com/nabilaraf41/agent-rules-sync"
+
+[tool.setuptools]
+py-modules = ["agent_rules_sync"]

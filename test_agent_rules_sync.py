@@ -25,6 +25,10 @@ class SyncTest(unittest.TestCase):
         sync(self.root)
         self.assertTrue((self.root / TARGETS["cursor"]).read_text().startswith("---\n"))
 
+    def test_windsurf_gets_always_on(self):
+        sync(self.root)
+        self.assertTrue((self.root / TARGETS["windsurf"]).read_text().startswith("---\ntrigger: always_on"))
+
     def test_second_run_is_ok(self):
         sync(self.root)
         self.assertTrue(all(s == "ok" for _, s in sync(self.root)))
