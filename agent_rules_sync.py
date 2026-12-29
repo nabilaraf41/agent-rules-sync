@@ -28,7 +28,7 @@ def render(name, rules):
 def sync(root=".", source="RULES.md", only=None, check=False, force=False):
     """Returns a list of (path, status). status: written, ok, stale, skipped (hand-written file)."""
     root = Path(root)
-    rules = (root / source).read_text(encoding="utf-8")
+    rules = (root / source).read_text(encoding="utf-8-sig")  # Notepad can add a BOM
     results = []
     for name, rel in TARGETS.items():
         if only and name not in only:

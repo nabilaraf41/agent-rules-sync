@@ -52,6 +52,11 @@ class SyncTest(unittest.TestCase):
     def test_only(self):
         self.assertEqual([r for r, _ in sync(self.root, only=["claude"])], ["CLAUDE.md"])
 
+    def test_notepad_bom_is_not_copied(self):
+        (self.root / "RULES.md").write_text("Use tabs.\n", encoding="utf-8-sig")
+        sync(self.root)
+        self.assertNotIn("\ufeff", (self.root / "CLAUDE.md").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()
