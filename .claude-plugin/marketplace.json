@@ -1,5 +1,6 @@
 {
   "name": "agent-rules-sync",
+  "description": "One RULES.md for every AI coding agent, plus rules only one agent sees",
   "owner": {"name": "MD Anwar Nabil Araf"},
   "plugins": [
     {"name": "agent-rules-sync", "source": "./", "description": "Sync one RULES.md to every AI coding agent's rules file"}
