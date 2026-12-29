@@ -1,5 +1,6 @@
 """Write your AI coding rules once (RULES.md) and copy them to every agent's rules file."""
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -20,8 +21,39 @@ HEADS = {
 }
 
 
+HEADING = re.compile(r"(#{1,6})\s+(.*)")
+ONLY = re.compile(r"only:(.*)", re.I)
+
+
+def pick(name, rules):
+    """Drop the "## only: cursor" sections meant for other agents. A section ends at the next heading of its level or above."""
+    out, fence, level, keep = [], None, 0, True
+    for line in rules.split("\n"):
+        mark = re.match(r" {0,3}(`{3,}|~{3,})(.*)", line)
+        if fence:
+            if mark and mark[1].startswith(fence) and not mark[2].strip():
+                fence = None
+        elif mark:
+            fence = mark[1]
+        else:
+            head = HEADING.match(line)
+            if head and (not level or len(head[1]) <= level):
+                level, keep = 0, True
+                only = ONLY.match(head[2])
+                if only:
+                    names = only[1].lower().replace(",", " ").split()
+                    bad = [n for n in names if n not in TARGETS]
+                    if bad or not names:
+                        raise ValueError(f"{line.strip()!r}: use one or more of {', '.join(TARGETS)}")
+                    level, keep = len(head[1]), name in names
+                    continue  # the heading is an instruction for this tool, not a rule
+        if keep:
+            out.append(line)
+    return "\n".join(out)
+
+
 def render(name, rules):
-    body = f"{MARK}\n\n{rules.strip()}\n"
+    body = f"{MARK}\n\n{pick(name, rules).strip()}\n"
     return HEADS.get(name, "") + body
 
 
@@ -29,12 +61,13 @@ def sync(root=".", source="RULES.md", only=None, check=False, force=False):
     """Returns a list of (path, status). status: written, ok, stale, skipped (hand-written file)."""
     root = Path(root)
     rules = (root / source).read_text(encoding="utf-8-sig")  # Notepad can add a BOM
+    texts = {name: render(name, rules) for name in TARGETS}  # a bad section stops here, before any file is written
     results = []
     for name, rel in TARGETS.items():
         if only and name not in only:
             continue
         path = root / rel
-        want = render(name, rules)
+        want = texts[name]
         have = path.read_text(encoding="utf-8") if path.exists() else None
         if have == want:
             results.append((rel, "ok"))
@@ -60,7 +93,11 @@ def main(argv=None):
     if not Path(a.source).exists():
         print(f"{a.source} not found. Create it with your rules, then run again.")
         return 2
-    results = sync(".", a.source, a.only, a.check, a.force)
+    try:
+        results = sync(".", a.source, a.only, a.check, a.force)
+    except ValueError as e:
+        print(f"{a.source}: {e}")
+        return 2
     for rel, status in results:
         print(f"{status:8} {rel}")
     if any(s == "skipped" for _, s in results):

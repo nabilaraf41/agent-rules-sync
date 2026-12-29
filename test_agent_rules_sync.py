@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent_rules_sync import MARK, TARGETS, sync
+from agent_rules_sync import MARK, TARGETS, pick, sync
 
 
 class SyncTest(unittest.TestCase):
@@ -56,6 +56,28 @@ class SyncTest(unittest.TestCase):
         (self.root / "RULES.md").write_text("Use tabs.\n", encoding="utf-8-sig")
         sync(self.root)
         self.assertNotIn("\ufeff", (self.root / "CLAUDE.md").read_text(encoding="utf-8"))
+
+    def test_only_section_goes_to_that_agent(self):
+        rules = "# Rules\nUse tabs.\n## only: cursor, Claude\nBe short.\n### Why\nTokens.\n## Tests\nRun them.\n"
+        for name in ("cursor", "claude"):
+            self.assertEqual(pick(name, rules), "# Rules\nUse tabs.\nBe short.\n### Why\nTokens.\n## Tests\nRun them.\n")
+        self.assertEqual(pick("codex", rules), "# Rules\nUse tabs.\n## Tests\nRun them.\n")
+
+    def test_two_only_sections_in_a_row(self):
+        rules = "## only: codex\nA\n## only: gemini\nB\n"
+        self.assertEqual([pick(n, rules).strip() for n in ("codex", "gemini", "claude")], ["A", "B", ""])
+
+    def test_code_blocks_are_not_headings(self):
+        rules = "## only: codex\n```sh\n# a comment\n```\nstill codex\n# All\n~~~\n## only: nobody\n~~~\n"
+        self.assertEqual(pick("claude", rules), "# All\n~~~\n## only: nobody\n~~~\n")
+        self.assertIn("# a comment", pick("codex", rules))
+
+    def test_unknown_agent_stops_before_writing(self):
+        for heading in ("## only: curser", "## only:"):
+            (self.root / "RULES.md").write_text(f"Hi\n{heading}\nx\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                sync(self.root, only=["claude"])
+        self.assertFalse((self.root / "CLAUDE.md").exists())
 
 
 if __name__ == "__main__":
