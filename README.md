@@ -76,6 +76,7 @@ jobs:
 
 ## Limits
 
+- Only use Claude Code and Codex? You may not need this: a `CLAUDE.md` with the single line `@AGENTS.md` makes Claude read the same file.
 - Cursor gets one always-on rule file, not per-folder rules.
 
 ## License
